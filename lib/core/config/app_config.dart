@@ -11,6 +11,7 @@ class AppConfig {
     this.supabasePublishableKey = '',
     this.googleWebClientId = '',
     this.googleAndroidClientId = '',
+    this.pushNotificationsEnabled = false,
   });
 
   factory AppConfig.fromEnvironment() {
@@ -22,6 +23,8 @@ class AppConfig {
       supabasePublishableKey: read('SUPABASE_PUBLISHABLE_KEY'),
       googleWebClientId: read('GOOGLE_WEB_CLIENT_ID'),
       googleAndroidClientId: read('GOOGLE_ANDROID_CLIENT_ID'),
+      pushNotificationsEnabled:
+          read('PUSH_NOTIFICATIONS_ENABLED').toLowerCase() == 'true',
     );
   }
 
@@ -40,6 +43,10 @@ class AppConfig {
   /// Google lo identifica por el package name y el SHA-1 del keystore; no se
   /// envía desde Dart.
   final String googleAndroidClientId;
+
+  /// Flag para el servicio de push. FCM aún no está integrado: activarlo no
+  /// simula notificaciones externas.
+  final bool pushNotificationsEnabled;
 
   String get key => supabasePublishableKey.isNotEmpty
       ? supabasePublishableKey

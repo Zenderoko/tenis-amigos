@@ -18,6 +18,7 @@ import '../features/home/presentation/home_screen.dart';
 import '../features/matches/presentation/create_match_screen.dart';
 import '../features/matches/presentation/match_detail_screen.dart';
 import '../features/matches/presentation/matches_screen.dart';
+import '../features/notifications/presentation/notifications_screen.dart';
 import '../features/profile/presentation/edit_profile_screen.dart';
 import '../features/profile/presentation/profile_screen.dart';
 import 'scaffold_with_nav_bar.dart';
@@ -37,6 +38,7 @@ abstract final class AppRoutes {
   static const String resetPassword = '/restablecer-contrasena';
   static const String editProfile = '/perfil/editar';
   static const String changePassword = '/perfil/cambiar-contrasena';
+  static const String notifications = '/avisos';
 }
 
 /// Router de la aplicación.
@@ -167,6 +169,11 @@ GoRouter createRouter({String? initialLocation}) {
         path: AppRoutes.changePassword,
         builder: (BuildContext context, GoRouterState state) =>
             const ChangePasswordScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.notifications,
+        builder: (BuildContext context, GoRouterState state) =>
+            const NotificationsScreen(),
       ),
     ],
   );

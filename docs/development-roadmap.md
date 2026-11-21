@@ -10,7 +10,7 @@ Estado de las etapas del proyecto. **No se avanza de etapa sin aprobación.**
 | 3 | Amigos | ✅ Completada |
 | 4 | Partidos | ✅ Completada |
 | 5 | Calendario y reprogramación | ✅ Completada |
-| 6 | Notificaciones | ⬜ Pendiente |
+| 6 | Notificaciones | 🟡 En verificación |
 | 7 | Validación del MVP | ⬜ Pendiente |
 
 ## Etapa 0 — Preparación (completada)
@@ -290,7 +290,7 @@ Criterio de cierre: cumplido. La migración se aplicó en Supabase, los E2E de
 backend pasaron (`stage5_e2e.sql` y `remove_player_e2e.sql`) y el flujo se
 verificó en el emulador `flutter_emulator` (`emulator-5554`).
 
-## Etapa 6 — Notificaciones (plan aprobado)
+## Etapa 6 — Notificaciones (en verificación)
 
 Decisiones:
 
@@ -300,14 +300,14 @@ Decisiones:
 - Los avisos se muestran con una **campana con badge** en Inicio y una pantalla
   **Avisos** dedicada.
 
-Alcance:
+Hecho en código:
 
-Backend (migración nueva):
+Backend (migración `20261107000000_notifications.sql`):
 
 - Tabla `public.notifications` (`user_id`, `type`, `match_id`, `title`, `body`,
   `data`, `read_at`, `created_at`, `dedupe_key` único).
 - Lógica separada de partidos: triggers sobre `match_participants`,
-  `match_proposals` y `match_events` encolan los avisos.
+  `match_proposals` y `matches` encolan los avisos.
 - Anti-duplicados con `dedupe_key` único + `on conflict do nothing`.
 - RLS de lectura propia; RPC `mark_notification_read(id)` y
   `mark_all_notifications_read()`; sin escritura directa del cliente.
@@ -323,13 +323,25 @@ Frontend:
 - Avisos dentro de la app (banner/snackbar) al llegar uno nuevo.
 - `NotificationService` con implementación no-op tras un flag.
 
-Eventos cubiertos: nueva invitación, invitación aceptada/rechazada, propuesta de
-reprogramación, cambio de horario aprobado, cancelación, jugador eliminado y
-recordatorio previo.
+Eventos cubiertos: nueva invitación, invitación aceptada/rechazada, retiro y
+eliminación de jugador, propuesta de reprogramación, cambio de horario aprobado
+o rechazado, cancelación y recordatorio previo.
 
-Pruebas y docs: unit tests (mapeo y dedupe), widget tests (lista y badge), E2E
-SQL (triggers + dedupe) y actualización de `business-rules.md`,
-`architecture.md`, `setup-supabase.md`, `README.md` y este roadmap.
+Pruebas y docs: 12 pruebas nuevas (dominio, notifier y widgets; 88 en total),
+E2E SQL `supabase/tests/notifications_e2e.sql` y actualización de
+`business-rules.md`, `architecture.md`, `setup-supabase.md`, `README.md` y este
+roadmap. `flutter analyze` sin hallazgos.
+
+Pendiente de verificación (requiere aplicar la undécima migración en Supabase):
+
+- [ ] Aplicar `20261107000000_notifications.sql` en el SQL Editor.
+- [ ] Ejecutar `supabase/tests/notifications_e2e.sql` (todas las filas en
+      `ok = true`).
+- [ ] Activar la extensión `pg_cron` y comprobar el job
+      `tenis-amigos-match-reminders`.
+- [ ] Ver en el emulador `flutter_emulator` (`emulator-5554`) la campana con
+      badge, la pantalla Avisos y el aviso corto al llegar uno nuevo.
+- [ ] Comprobar que tocar un aviso abre el partido y lo marca como leído.
 
 Criterio de cierre: avisos in-app funcionando con dedupe verificado por E2E y el
 andamiaje de push documentado sin afirmar que el push está activo.

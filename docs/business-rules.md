@@ -2,7 +2,8 @@
 
 Este documento define el comportamiento de las etapas 4 y 5. La cancelación, el
 retiro, la reprogramación y el historial de eventos se completaron en la Etapa 5.
-Las notificaciones y los recordatorios push quedan para la Etapa 6.
+Los avisos in-app y los recordatorios se completaron en la Etapa 6. El push
+externo con Firebase sigue fuera de alcance: solo se dejó preparado.
 
 ## Modalidades y cupos
 
@@ -156,5 +157,30 @@ Incluido:
 
 Fuera de alcance:
 
-- Recordatorios push y notificaciones externas (Etapa 6).
+- Notificaciones externas y push (Etapa 6: solo avisos in-app).
 - Reservas reales de canchas, pagos, rankings o torneos.
+
+## Alcance de la Etapa 6
+
+Incluido:
+
+- Avisos in-app por nueva invitación, invitación aceptada o rechazada,
+  retiro y eliminación de jugador, propuesta de reprogramación, cambio de
+  horario aprobado o rechazado, cancelación y recordatorio previo.
+- Los avisos se generan en el backend con triggers sobre los eventos de
+  partidos, separados de las RPC de partidos.
+- Cada aviso tiene una clave de deduplicación única: reintentar una operación
+  no crea avisos repetidos.
+- Solo se leen los avisos propios; marcar como leído se hace por RPC.
+- Campana con contador de no leídos en Inicio, pantalla Avisos y aviso corto
+  al llegar uno nuevo.
+- Recordatorios programados con `pg_cron` en Supabase.
+- Andamiaje de push: tabla `device_tokens` y RPC `register_device_token`.
+
+Fuera de alcance:
+
+- Firebase Cloud Messaging y el envío real de notificaciones push. Activar
+  `PUSH_NOTIFICATIONS_ENABLED` no simula un token ni afirma que el push
+  funciona.
+- Preferencias de notificación por tipo (el interruptor de Perfil sigue siendo
+  solo local).

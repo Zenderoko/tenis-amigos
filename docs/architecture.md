@@ -46,7 +46,8 @@ presentation  →  data (repositorio)  →  Supabase
   Amigos, Perfil) para conservar el estado de cada pestaña. La rama de Partidos
   (`MatchesScreen`) usa pestañas internas En curso / Invitaciones / Historial.
 - Rutas de detalle y creación (`/partido/:id`, `/nuevo-partido`) fuera del
-  shell, para que se abran por encima sin barra inferior.
+  shell, para que se abran por encima sin barra inferior. La ruta `/avisos`
+  también se abre fuera del shell desde la campana de Inicio.
 - Rutas de autenticación (`/login`, `/registro`, `/recuperar-contrasena`,
   `/restablecer-contrasena`) y edición de perfil (`/perfil/editar`).
 - El `redirect` protege las rutas sin sesión, evita que un usuario autenticado
@@ -77,6 +78,19 @@ presentation  →  data (repositorio)  →  Supabase
   Los votos viven en `match_proposal_votes`. Cada cambio de propuesta incrementa
   `matches.version`, así que el Realtime existente refresca la interfaz sin
   canales adicionales.
+- **Notificaciones**: los avisos in-app se generan en el backend con triggers
+  sobre `match_participants`, `match_proposals` y `matches`, fuera de las RPC de
+  partidos. `notifications.dedupe_key` es única y el insert usa
+  `on conflict do nothing`, así un reintento no duplica avisos. El cliente solo
+  lee sus filas por RLS y marca como leído con RPC. Realtime publica
+  `notifications` y el notifier recarga la lista; la campana lee el contador de
+  no leídos y un listener muestra el aviso corto. La lógica vive en
+  `features/notifications/` (domain, data, presentation), separada de partidos.
+  `NotificationService` es el punto de extensión para FCM; hoy es no-op y no
+  simula un token, aunque `PUSH_NOTIFICATIONS_ENABLED` esté activo.
+- **Recordatorios**: `pg_cron` ejecuta `create_match_reminders()` cada hora y
+  encola avisos para partidos confirmados que empiezan en ~24 horas. La clave
+  de dedupe incluye `starts_at`, por lo que reprogramar genera un aviso nuevo.
 - **Horarios**: `starts_at` se guarda en UTC y `timezone` contiene la zona IANA.
   `MatchTime` convierte con `timezone`, por lo que `America/Santiago` cambia de
   UTC-4 a UTC-3 sin cálculos manuales. La app inicializa la base IANA en `main`.
@@ -141,8 +155,10 @@ presentation  →  data (repositorio)  →  Supabase
 
 ## Pendiente (etapas siguientes)
 
-- Avisos dentro de la app y recordatorios push (Etapa 6).
-- Prevención de notificaciones duplicadas (Etapa 6).
+- Configuración de Firebase Cloud Messaging y envío real de push: requiere
+  proyecto Firebase, `google-services.json` y la integración del token en
+  `NotificationService`. No se afirma que el push funcione hasta entonces.
+- Preferencias de avisos por tipo (el interruptor de Perfil es solo local).
 - Invitación de amistades por enlace, cuando exista una URL pública de la app.
 - Opcional: política SELECT para que el dueño pueda listar, borrar o
   sobrescribir sus fotos desde el cliente.

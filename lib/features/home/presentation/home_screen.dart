@@ -12,6 +12,7 @@ import '../../auth/presentation/auth_controller.dart';
 import '../../matches/domain/match.dart';
 import '../../matches/presentation/matches_providers.dart';
 import '../../matches/presentation/widgets/match_card.dart';
+import '../../notifications/presentation/widgets/notifications_bell.dart';
 import '../../profile/data/profile_providers.dart';
 import '../../profile/domain/user_profile.dart';
 
@@ -25,7 +26,10 @@ class HomeScreen extends ConsumerWidget {
     final AuthUser? user = ref.watch(authControllerProvider).value;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Inicio')),
+      appBar: AppBar(
+        title: const Text('Inicio'),
+        actions: const <Widget>[NotificationsBell()],
+      ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => context.push('/nuevo-partido'),
         icon: const Icon(Icons.add),

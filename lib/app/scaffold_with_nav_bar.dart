@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../features/notifications/presentation/widgets/new_notification_announcement.dart';
+
 /// Estructura con barra de navegación inferior para las cuatro secciones
 /// principales de la app.
 class ScaffoldWithNavBar extends StatelessWidget {
@@ -11,7 +13,7 @@ class ScaffoldWithNavBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: navigationShell,
+      body: NewNotificationAnnouncement(child: navigationShell),
       bottomNavigationBar: NavigationBar(
         selectedIndex: navigationShell.currentIndex,
         onDestinationSelected: (int index) => navigationShell.goBranch(

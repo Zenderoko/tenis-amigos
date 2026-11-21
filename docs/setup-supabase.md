@@ -27,6 +27,7 @@ En **SQL Editor** ejecuta, en este orden:
 8. `supabase/migrations/20261104000000_matches.sql`
 9. `supabase/migrations/20261105000000_cancel_reschedule.sql`
 10. `supabase/migrations/20261106000000_remove_player.sql`
+11. `supabase/migrations/20261107000000_notifications.sql`
 
 La tercera migración crea un trigger en `auth.users` que inserta el perfil en
 `public.profiles` automáticamente al registrar una cuenta (incluido Google).
@@ -204,6 +205,40 @@ La décima migración permite que el organizador elimine a un jugador activo
 (invitado o confirmado) que ya no podrá asistir. El E2E de backend de esta
 función se ejecuta con `supabase/tests/remove_player_e2e.sql`.
 
+La undécima migración crea la tabla `notifications` y los triggers que generan
+los avisos a partir de participantes, propuestas y cancelaciones. El cliente
+solo lee y marca como leído mediante RPC. Los avisos tienen `dedupe_key` única,
+así que reintentar una operación no duplica avisos. También crea
+`device_tokens` y la RPC `register_device_token`, pero **no activa Firebase**:
+el push sigue sin funcionar y la app no simula un token.
+
+Para verificar el backend, ejecuta `supabase/tests/notifications_e2e.sql` en el
+SQL Editor: todas las filas deben quedar en `ok = true`. Requiere los usuarios
+`amonsalveru@gmail.com` y `amonsalveru+e2e@gmail.com`.
+
+### Recordatorios con pg_cron
+
+La migración intenta activar la extensión `pg_cron` y crear el job
+`tenis-amigos-match-reminders`, que ejecuta `create_match_reminders()` cada
+hora. Si la extensión no está disponible, la migración termina igual y avisa
+por `NOTICE`. Para activarlo:
+
+1. En Supabase, abre **Database → Extensions** y habilita `pg_cron`.
+2. Vuelve a ejecutar la undécima migración (es idempotente) o crea el job a
+   mano:
+
+```sql
+select cron.schedule(
+  'tenis-amigos-match-reminders',
+  '0 * * * *',
+  'select public.create_match_reminders()'
+);
+```
+
+`create_match_reminders()` crea avisos para partidos confirmados que empiezan
+entre 23 y 25 horas después. La clave de dedupe incluye la hora de inicio, así
+que reprogramar un partido genera un recordatorio nuevo sin repetir el viejo.
+
 ## 11) Ejecutar
 
 ```powershell
@@ -240,6 +275,11 @@ de entrar. La recuperación de contraseña abre la app mediante
 | `Could not find the function public.cancel_match` | Falta aplicar la novena migración. |
 | `permission denied for table match_proposals` | El cliente intenta escribir directamente; usa las RPC de la novena migración. |
 | `Could not find the function public.remove_match_player` | Falta aplicar la décima migración. |
+| `Could not find the table 'public.notifications'` | Falta aplicar la undécima migración. |
+| `Could not find the function public.mark_notification_read` | Falta aplicar la undécima migración. |
+| `permission denied for table notifications` | El cliente intenta escribir directamente; usa las RPC de la undécima migración. |
+| Los avisos no se actualizan solos | Falta aplicar la undécima migración o `notifications` no está en `supabase_realtime`. |
+| No llegan recordatorios | Activa `pg_cron` y comprueba el job `tenis-amigos-match-reminders`. |
 | La solicitud de amistad no aparece | El receptor debe confirmar su correo y tener perfil; revisa que el correo sea exacto. |
 | La lista de amigos no se actualiza sola | Falta aplicar la séptima migración o `friendships` no está en la publicación `supabase_realtime`. |
 | El correo de confirmación no llega | Revisa el proveedor Email y la bandeja de spam. |
