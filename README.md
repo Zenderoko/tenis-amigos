@@ -4,7 +4,7 @@ Aplicación móvil (Flutter) para organizar partidos de tenis entre amigos:
 crear partidos, invitar jugadores, responder invitaciones, consultar el
 calendario y reprogramar horarios.
 
-> Estado: **Etapa 6 — Notificaciones (en verificación)**.
+> Estado: **Etapa 6 — Notificaciones (completada)**.
 > Autenticación, perfil, amistades, partidos, cancelación, reprogramación y
 > avisos in-app usan Supabase. El push con Firebase no está activado: solo se
 > dejó el andamiaje. La invitación de amistades por enlace queda pendiente de

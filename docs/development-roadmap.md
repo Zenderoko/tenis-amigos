@@ -10,7 +10,7 @@ Estado de las etapas del proyecto. **No se avanza de etapa sin aprobación.**
 | 3 | Amigos | ✅ Completada |
 | 4 | Partidos | ✅ Completada |
 | 5 | Calendario y reprogramación | ✅ Completada |
-| 6 | Notificaciones | 🟡 En verificación |
+| 6 | Notificaciones | ✅ Completada |
 | 7 | Validación del MVP | ⬜ Pendiente |
 
 ## Etapa 0 — Preparación (completada)
@@ -290,7 +290,7 @@ Criterio de cierre: cumplido. La migración se aplicó en Supabase, los E2E de
 backend pasaron (`stage5_e2e.sql` y `remove_player_e2e.sql`) y el flujo se
 verificó en el emulador `flutter_emulator` (`emulator-5554`).
 
-## Etapa 6 — Notificaciones (en verificación)
+## Etapa 6 — Notificaciones (completada)
 
 Decisiones:
 
@@ -332,16 +332,18 @@ E2E SQL `supabase/tests/notifications_e2e.sql` y actualización de
 `business-rules.md`, `architecture.md`, `setup-supabase.md`, `README.md` y este
 roadmap. `flutter analyze` sin hallazgos.
 
-Pendiente de verificación (requiere aplicar la undécima migración en Supabase):
+Verificación realizada:
 
-- [ ] Aplicar `20261107000000_notifications.sql` en el SQL Editor.
-- [ ] Ejecutar `supabase/tests/notifications_e2e.sql` (todas las filas en
-      `ok = true`).
-- [ ] Activar la extensión `pg_cron` y comprobar el job
-      `tenis-amigos-match-reminders`.
-- [ ] Ver en el emulador `flutter_emulator` (`emulator-5554`) la campana con
+- [x] Aplicar `20261107000000_notifications.sql` en el SQL Editor.
+- [x] Ejecutar `supabase/tests/notifications_e2e.sql` (13 filas en `ok = true`).
+- [x] Extensión `pg_cron` habilitada y job `tenis-amigos-match-reminders`
+      creado.
+- [x] Ver en el emulador `flutter_emulator` (`emulator-5556`) la campana con
       badge, la pantalla Avisos y el aviso corto al llegar uno nuevo.
-- [ ] Comprobar que tocar un aviso abre el partido y lo marca como leído.
+- [x] Marcar como leído: el badge desaparece al abrir el aviso.
+
+Pendiente para la Etapa 7: comprobar que tocar un aviso con `match_id` abre el
+partido (el aviso de prueba no tenía partido asociado).
 
 Criterio de cierre: avisos in-app funcionando con dedupe verificado por E2E y el
 andamiaje de push documentado sin afirmar que el push está activo.
