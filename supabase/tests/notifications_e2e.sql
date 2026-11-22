@@ -31,8 +31,6 @@ begin
       detail text
     )
   ';
-  execute 'revoke all on public._stage6_e2e_results from anon, authenticated';
-
   begin
     -- Limpieza previa (los avisos se borran por cascade al borrar el partido).
     delete from public.matches
