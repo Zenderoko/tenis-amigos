@@ -342,8 +342,24 @@ Verificación realizada:
       badge, la pantalla Avisos y el aviso corto al llegar uno nuevo.
 - [x] Marcar como leído: el badge desaparece al abrir el aviso.
 
-Pendiente para la Etapa 7: comprobar que tocar un aviso con `match_id` abre el
-partido (el aviso de prueba no tenía partido asociado).
+Verificación de "aviso → partido" (cerrada):
+
+- [x] Los triggers encolan el `match_id` en todos los tipos de aviso de partido
+      (la migración lo pasa a `enqueue_notification` en cada rama).
+- [x] El repositorio conserva `match_id` desde la API hasta el modelo: prueba
+      con la API de Supabase simulada (`supabase_notification_repository_test`).
+- [x] Al tocar un aviso con partido se navega a la ruta real
+      `AppRoutes.matchDetail`; un aviso sin partido no navega y solo se marca
+      como leído (`notifications_screen_test`).
+- [x] En el emulador (`emulator-5554`): la pantalla Avisos carga avisos reales
+      de Supabase y tocar el aviso de prueba (que no tiene partido) permanece en
+      Avisos, como corresponde.
+- [x] `flutter analyze` sin issues, `flutter test` con 92 pruebas aprobadas y
+      builds APK debug y web correctos.
+
+Queda una pasada manual con un aviso que lleve `match_id`: el único aviso real
+no lo tiene y generarlo requiere una segunda persona (aceptar una invitación
+desde otra cuenta o insertar el aviso desde el SQL Editor).
 
 Criterio de cierre: avisos in-app funcionando con dedupe verificado por E2E y el
 andamiaje de push documentado sin afirmar que el push está activo.

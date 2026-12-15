@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/date_symbol_data_local.dart';
+import 'package:tenis_amigos/app/router.dart';
 import 'package:tenis_amigos/features/auth/domain/auth_user.dart';
 import 'package:tenis_amigos/features/auth/presentation/auth_controller.dart';
 import 'package:tenis_amigos/features/notifications/data/notification_repository.dart';
@@ -35,15 +36,15 @@ void main() {
 
   GoRouter buildRouter() {
     return GoRouter(
-      initialLocation: '/avisos',
+      initialLocation: AppRoutes.notifications,
       routes: <RouteBase>[
         GoRoute(
-          path: '/avisos',
+          path: AppRoutes.notifications,
           builder: (BuildContext context, GoRouterState state) =>
               const NotificationsScreen(),
         ),
         GoRoute(
-          path: '/partido/:id',
+          path: '${AppRoutes.matchDetail}/:id',
           builder: (BuildContext context, GoRouterState state) => Scaffold(
             body: Text('Detalle ${state.pathParameters['id']}'),
           ),
@@ -100,6 +101,32 @@ void main() {
 
     expect(repository.readIds, <String>['n1']);
     expect(find.text('Detalle match-1'), findsOneWidget);
+  });
+
+  testWidgets('un aviso sin partido no navega y solo se marca leído', (
+    WidgetTester tester,
+  ) async {
+    final _FakeNotificationRepository repository = _FakeNotificationRepository(
+      <AppNotification>[
+        AppNotification(
+          id: 'n-sin-partido',
+          userId: 'current-user',
+          type: NotificationType.matchReminder,
+          title: 'Recordatorio',
+          body: 'Tu partido empieza pronto.',
+          createdAt: now,
+        ),
+      ],
+    );
+
+    await pumpAvisos(tester, repository);
+
+    await tester.tap(find.text('Recordatorio'));
+    await tester.pumpAndSettle();
+
+    expect(repository.readIds, <String>['n-sin-partido']);
+    expect(find.text('Detalle match-1'), findsNothing);
+    expect(find.text('Avisos'), findsWidgets);
   });
 
   testWidgets('marca todos los avisos como leídos', (
