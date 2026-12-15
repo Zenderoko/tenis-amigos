@@ -467,3 +467,70 @@ Pendiente en Supabase (SQL Editor):
 - [ ] Ejecutar `supabase/tests/security_e2e.sql` y
       `supabase/tests/complete_match_e2e.sql` con todas las filas en
       `ok = true`.
+
+---
+
+## Cierre del 15 de diciembre de 2026
+
+Commits de la jornada:
+
+- `ca17d51` — cierra el pendiente de la Etapa 6 (aviso → partido): pruebas del
+  repositorio y de la navegación con la ruta real, y verificación en el
+  emulador de que la pantalla de Avisos carga avisos reales.
+- `2f48c5c` — **Fase A**: auditoría de seguridad, migración de endurecimiento
+  (`20261108000000_security_hardening.sql`) y E2E `security_e2e.sql` con 29
+  comprobaciones.
+- `4b23acd` — **Fase B**: cierre automático de partidos jugados
+  (`20261109000000_complete_matches.sql`), Calendario accesible desde Inicio
+  (estaba sin enlazar), 5 pruebas nuevas y E2E `complete_match_e2e.sql` con 11
+  comprobaciones.
+
+Estado al cierre:
+
+- `flutter analyze` sin issues, `flutter test` con 97 pruebas, builds APK
+  debug y web correctos.
+- Seis E2E de backend en verde en un PostgreSQL local con las 13 migraciones
+  aplicadas (108 comprobaciones). El entorno temporal quedó borrado.
+- Recorrido funcional completo en el emulador `emulator-5554`: Inicio,
+  Partidos (tres pestañas), Amigos, Perfil, Avisos, Calendario (semana, mes y
+  partidos del día) y detalle de partido abierto desde el calendario.
+- La app instalada en el emulador quedó con sesión abierta.
+
+## Próximos pasos
+
+### En cuanto haya SQL Editor (verificación en Supabase)
+
+- [ ] Aplicar `20261108000000_security_hardening.sql`.
+- [ ] Aplicar `20261109000000_complete_matches.sql`.
+- [ ] Ejecutar `supabase/tests/security_e2e.sql` (29 filas) y
+      `supabase/tests/complete_match_e2e.sql` (11 filas); todas en `ok = true`.
+- [ ] Comprobar en la app que los partidos del 10 y 11 de noviembre pasan al
+      Historial como "Finalizado".
+
+### Verificación menor pendiente (opcional)
+
+- [ ] Tocar en el emulador un aviso con `match_id` real y confirmar que abre el
+      partido. Los tests lo cubren; hace falta un aviso con partido, que se
+      genera invitando a otra cuenta o insertándolo desde el SQL Editor.
+
+### Fase C — Prueba con un grupo pequeño de usuarios
+
+- [ ] Preparar el entorno para probadores (cuentas, datos limpios y avisos
+      sobre qué probar).
+- [ ] Guía corta de unos diez minutos con los flujos clave: registro, agregar
+      un amigo, crear e invitar a un partido, calendario y avisos.
+- [ ] Recoger comentarios y corregir lo crítico antes de cerrar la etapa.
+
+### Fase D — Documentación de ejecución y mantenimiento
+
+- [ ] Verificar que `README.md` y `docs/setup-supabase.md` permiten
+      reproducir el entorno desde cero (migraciones en orden, E2E y `.env`).
+- [ ] Guía breve de mantenimiento: cómo añadir una migración, ejecutar los
+      E2E y generar un APK o la build web.
+- [ ] Cerrar la Etapa 7 en este documento con el criterio cumplido.
+
+### Fuera de alcance conocido (sin cambios)
+
+- Firebase Cloud Messaging (push): requiere proyecto Firebase y
+  `google-services.json`.
+- Invitación de amistades por enlace: depende de una URL pública de la app.
