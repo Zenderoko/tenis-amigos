@@ -33,6 +33,15 @@ class SupabaseMatchRepository implements MatchRepository {
 
   @override
   Future<List<Match>> fetchMatches() async {
+    // Best-effort: cierra los partidos cuyo horario ya terminó. pg_cron también
+    // lo hace cada5 minutos; si la migración no está aplicada, la lista se
+    // muestra igual con los partidos pendientes de cerrar.
+    try {
+      await _supabase.rpc('complete_finished_matches');
+    } catch (error) {
+      debugPrint('No se pudieron cerrar los partidos jugados: $error');
+    }
+
     try {
       final List<Map<String, dynamic>> rows = await _supabase
           .from('matches')

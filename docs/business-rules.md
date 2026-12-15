@@ -23,7 +23,13 @@ externo con Firebase sigue fuera de alcance: solo se dejó preparado.
 - `awaiting_players`: faltan respuestas o plazas por cubrir.
 - `confirmed`: todos los jugadores requeridos aceptaron.
 - `cancelled`: el organizador canceló el partido (Etapa 5).
-- `completed`: reservado para la Etapa 7.
+- `completed`: el partido ya se jugó (Etapa 7). Pasa automáticamente cuando
+  termina su horario: `complete_finished_matches()` cierra los partidos
+  activos (`awaiting_players` o `confirmed`) cuya fecha ya venció, descarta
+  las propuestas de reprogramación pendientes, registra el evento `completed`
+  e incrementa `matches.version`. La función es idempotente, no admite
+  parámetros y solo puede marcar partidos ya iniciados; la ejecuta `pg_cron`
+  cada cinco minutos y también el cliente al cargar la lista (best-effort).
 
 Un partido se crea en `awaiting_players` porque las invitaciones están
 pendientes. Cuando la cantidad de respuestas `accepted` alcanza el cupo total, el
@@ -190,3 +196,20 @@ Fuera de alcance:
   funciona.
 - Preferencias de notificación por tipo (el interruptor de Perfil sigue siendo
   solo local).
+
+## Alcance de la Etapa 7
+
+Incluido hasta ahora (Fase A y Fase B):
+
+- Revisión de seguridad: auditoría de RLS, permisos y RPC; migración de
+  endurecimiento y E2E `security_e2e.sql`.
+- Cierre automático de partidos jugados (`completed`) con evento, descarte de
+  propuestas pendientes y sincronización por Realtime; E2E
+  `complete_match_e2e.sql`.
+- Acceso al Calendario desde Inicio (la pantalla existía pero no estaba
+  enlazada).
+- Pruebas funcionales de las secciones principales en el emulador.
+
+Fuera de alcance:
+
+- Push externo, invitación por enlace y reservas de canchas (sin cambios).

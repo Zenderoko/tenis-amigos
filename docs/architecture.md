@@ -151,6 +151,14 @@ presentation  →  data (repositorio)  →  Supabase
   `authenticated`), las políticas de lectura de partidos declaran
   `to authenticated`, y `set_updated_at`/`handle_new_user` fijan `pg_temp` en
   `search_path`. La verificación está en `supabase/tests/security_e2e.sql`.
+- **Cierre de partidos (Etapa 7)**: `complete_finished_matches()` marca como
+  `completed` los partidos activos cuyo horario venció, descarta propuestas
+  pendientes, registra el evento `completed` e incrementa `matches.version`.
+  La ejecuta `pg_cron` cada cinco minutos y `fetchMatches` de forma
+  best-effort, así el historial se actualiza sin depender de la extensión.
+- **Calendario**: `CalendarScreen` (semanal y mensual) vivía sin enlace; ahora
+  se abre desde el icono del AppBar de Inicio con la ruta `/calendario`,
+  fuera del shell, como el detalle de partido.
 - **Sesión**: Supabase restaura la sesión al iniciar. El router decide la
   pantalla inicial de forma perezosa, después de `Supabase.initialize`.
 - **Validadores y pruebas**: `AuthValidators` centraliza las reglas de los

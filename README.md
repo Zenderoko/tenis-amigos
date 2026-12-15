@@ -4,11 +4,11 @@ Aplicación móvil (Flutter) para organizar partidos de tenis entre amigos:
 crear partidos, invitar jugadores, responder invitaciones, consultar el
 calendario y reprogramar horarios.
 
-> Estado: **Etapa 6 — Notificaciones (completada)**.
-> Autenticación, perfil, amistades, partidos, cancelación, reprogramación y
-> avisos in-app usan Supabase. El push con Firebase no está activado: solo se
-> dejó el andamiaje. La invitación de amistades por enlace queda pendiente de
-> una URL pública de la app.
+> Estado: **Etapa 7 — Validación del MVP (en curso)**.
+> Autenticación, perfil, amistades, partidos, cancelación, reprogramación,
+> avisos in-app y cierre de partidos jugados usan Supabase. El push con
+> Firebase no está activado: solo se dejó el andamiaje. La invitación de
+> amistades por enlace queda pendiente de una URL pública de la app.
 
 ## Estado actual
 
@@ -42,7 +42,10 @@ calendario y reprogramar horarios.
 - El organizador puede eliminar a un jugador que no podrá asistir.
 - Reprogramación: el organizador propone un nuevo horario y los jugadores
   confirmados lo aprueban o rechazan.
-- Calendario con vistas semanal y mensual, indicadores por estado y leyenda.
+- Calendario con vistas semanal y mensual, indicadores por estado y leyenda,
+  accesible desde el icono de Inicio.
+- Cierre automático de los partidos jugados: pasan al historial como
+  "Finalizado" cuando vence su horario.
 
 ## Requisitos
 

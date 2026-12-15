@@ -11,6 +11,7 @@ import '../features/auth/presentation/forgot_password_screen.dart';
 import '../features/auth/presentation/login_screen.dart';
 import '../features/auth/presentation/register_screen.dart';
 import '../features/auth/presentation/reset_password_screen.dart';
+import '../features/calendar/presentation/calendar_screen.dart';
 import '../features/friends/domain/friend.dart';
 import '../features/friends/presentation/friend_profile_screen.dart';
 import '../features/friends/presentation/friends_screen.dart';
@@ -39,6 +40,7 @@ abstract final class AppRoutes {
   static const String editProfile = '/perfil/editar';
   static const String changePassword = '/perfil/cambiar-contrasena';
   static const String notifications = '/avisos';
+  static const String calendar = '/calendario';
 }
 
 /// Router de la aplicación.
@@ -174,6 +176,11 @@ GoRouter createRouter({String? initialLocation}) {
         path: AppRoutes.notifications,
         builder: (BuildContext context, GoRouterState state) =>
             const NotificationsScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.calendar,
+        builder: (BuildContext context, GoRouterState state) =>
+            const CalendarScreen(),
       ),
     ],
   );

@@ -262,7 +262,23 @@ las RPC con sesiones simuladas, y los borra. Todas las filas deben salir en
 `ok = true`. Requiere los usuarios `amonsalveru@gmail.com` y
 `amonsalveru+e2e@gmail.com` y las migraciones anteriores aplicadas.
 
-## 12) Ejecutar
+## 12) Cierre de partidos jugados
+
+La migración `20261109000000_complete_matches.sql` crea
+`complete_finished_matches()`, que marca como `completed` los partidos activos
+cuyo horario ya terminó: descarta las propuestas pendientes, registra el evento
+`completed` e incrementa `matches.version` para que Realtime refresque la
+interfaz. Se ejecuta una vez al aplicarla (cierra los partidos existentes ya
+jugados) y después con `pg_cron` cada cinco minutos
+(`tenis-amigos-complete-matches`). El cliente también la invoca al cargar la
+lista de partidos, de forma best-effort, así que funciona aunque `pg_cron` no
+esté activo.
+
+El E2E `supabase/tests/complete_match_e2e.sql` comprueba el cierre, el evento,
+el descarte de propuestas, la idempotencia y los permisos: todas las filas
+deben salir en `ok = true`.
+
+## 13) Ejecutar
 
 ```powershell
 flutter pub get
@@ -304,6 +320,7 @@ de entrar. La recuperación de contraseña abre la app mediante
 | Los avisos no se actualizan solos | Falta aplicar la undécima migración o `notifications` no está en `supabase_realtime`. |
 | No llegan recordatorios | Activa `pg_cron` y comprueba el job `tenis-amigos-match-reminders`. |
 | El paso 28 del E2E de seguridad sale en `ok = false` | Falta aplicar `20261108000000_security_hardening.sql`. |
+| Un partido jugado sigue en "En curso" | Falta aplicar `20261109000000_complete_matches.sql` o activa `pg_cron`. |
 | La solicitud de amistad no aparece | El receptor debe confirmar su correo y tener perfil; revisa que el correo sea exacto. |
 | La lista de amigos no se actualiza sola | Falta aplicar la séptima migración o `friendships` no está en la publicación `supabase_realtime`. |
 | El correo de confirmación no llega | Revisa el proveedor Email y la bandeja de spam. |

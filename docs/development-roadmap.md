@@ -423,8 +423,47 @@ invitado) corta antes de comprobar duplicados. Se verificó que era preexistente
 (falla igual sin la migración de endurecimiento) y se corrigió usando
 `doubles`, que es el formato que alcanza la comprobación `duplicate_invitee`.
 
+### Fase B — Pruebas funcionales y corrección de errores (completada)
+
+Hecho en código:
+
+- Migración `20261109000000_complete_matches.sql`: `complete_finished_matches()`
+  cierra los partidos activos cuyo horario venció (evento `completed`, descarte
+  de propuestas pendientes e incremento de `version`), se ejecuta al aplicarla
+  y con el job `pg_cron` `tenis-amigos-complete-matches` cada cinco minutos.
+- `fetchMatches` invoca la función de forma best-effort antes de leer, para no
+  depender solo de `pg_cron`.
+- Hallazgo funcional corregido: `CalendarScreen` existía desde la Etapa 5 pero
+  **no estaba enlazada** (sin ruta ni botón). Ahora tiene la ruta
+  `/calendario` y se abre desde el icono del AppBar de Inicio.
+- Pruebas: widget de la ventana de Partidos (partido jugado y cancelado en el
+  Historial con su badge, activo en En curso), widget de Inicio (acceso al
+  Calendario y saludo con perfil) y E2E `complete_match_e2e.sql` con 11
+  comprobaciones.
+
+Validación local (mismo entorno de la Fase A):
+
+- Las 13 migraciones se aplican sin errores.
+- Seis E2E en verde: stage4 28/28, stage5 20/20, remove_player 7/7,
+  notifications 13/13, security 29/29 y complete_match 11/11 (108 en total).
+- `flutter analyze` sin issues y `flutter test` con 97 pruebas aprobadas.
+
+Recorrido funcional en el emulador (`emulator-5554`):
+
+- [x] Inicio con saludo real, partidos, campana y el nuevo acceso al
+      Calendario.
+- [x] Partidos: En curso con los partidos reales, Invitaciones vacío e
+      Historial con el cancelado.
+- [x] Amigos con la amistad real y Perfil con los datos del usuario.
+- [x] Calendario: vistas Semana y Mes, navegación por meses, leyenda completa
+      y partidos del día seleccionado.
+- [x] Apertura del detalle de partido desde el calendario, con jugadores,
+      estados e historial.
+
 Pendiente en Supabase (SQL Editor):
 
 - [ ] Aplicar `20261108000000_security_hardening.sql`.
-- [ ] Ejecutar `supabase/tests/security_e2e.sql` con todas las filas en
-      `ok = true` (el paso 28 falla mientras la migración no esté aplicada).
+- [ ] Aplicar `20261109000000_complete_matches.sql`.
+- [ ] Ejecutar `supabase/tests/security_e2e.sql` y
+      `supabase/tests/complete_match_e2e.sql` con todas las filas en
+      `ok = true`.
