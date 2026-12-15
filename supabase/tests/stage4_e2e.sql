@@ -296,8 +296,10 @@ begin
   end;
 
   begin
+    -- En doubles caben 3 invitados, así que este array llega hasta la
+    -- comprobación de duplicados (en singles la regla de cupo corta antes).
     perform 1 from public.create_match(
-      'singles',
+      'doubles',
       date_trunc('minute', now()) + interval '2 days',
       'America/Santiago',
       90,

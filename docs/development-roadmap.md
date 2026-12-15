@@ -11,7 +11,7 @@ Estado de las etapas del proyecto. **No se avanza de etapa sin aprobación.**
 | 4 | Partidos | ✅ Completada |
 | 5 | Calendario y reprogramación | ✅ Completada |
 | 6 | Notificaciones | ✅ Completada |
-| 7 | Validación del MVP | ⬜ Pendiente |
+| 7 | Validación del MVP | 🟡 En curso |
 
 ## Etapa 0 — Preparación (completada)
 
@@ -363,3 +363,68 @@ desde otra cuenta o insertar el aviso desde el SQL Editor).
 
 Criterio de cierre: avisos in-app funcionando con dedupe verificado por E2E y el
 andamiaje de push documentado sin afirmar que el push está activo.
+
+## Etapa 7 — Validación del MVP (en curso)
+
+Aprobada de momento la **Fase A: revisión de seguridad**. Las demás fases
+(pruebas funcionales, corrección de errores, prueba con grupo de usuarios y
+documentación de mantenimiento) esperan aprobación.
+
+### Fase A — Revisión de seguridad (completada)
+
+Auditoría (sin cambios de funcionalidad en la app):
+
+- RLS habilitada en las nueve tablas del esquema, con políticas por rol y sin
+  DELETE para el cliente donde no corresponde.
+- Escritura directa revocada en `friendships`, `matches`, `match_participants`,
+  `match_events`, `match_proposals`, `match_proposal_votes`, `notifications` y
+  `device_tokens`. Las mutaciones pasan por RPC `SECURITY DEFINER` con
+  `revoke` a `anon`/`public` y `grant` a `authenticated`.
+- Todas las RPC validan `auth.uid()`, el rol (organizador o participante) y los
+  estados antes de mutar, y bloquean filas con `for update`.
+- El cliente no usa `service_role`, no imprime tokens y `.env` /
+  `google_oauth_config.txt` quedan fuera de Git.
+- Dependencias: solo hay actualizaciones menores disponibles
+  (`flutter pub outdated`); ninguna con cambio de API.
+
+Hallazgos detectados:
+
+1. Las funciones auxiliares `SECURITY DEFINER` (`are_friends`, `share_match`,
+   `is_match_participant`, `is_match_organizer`, `is_accepted_participant`)
+   heredaban `EXECUTE` de `PUBLIC`: el rol `anon` podía invocarlas y sondear
+   amistades o participación en partidos conociendo los UUIDs (severidad baja).
+2. Las políticas de lectura de `matches`, `match_participants`,
+   `match_proposals` y `match_events` no declaraban `to authenticated`.
+3. `set_updated_at` y `handle_new_user` no fijaban `pg_temp` en `search_path`.
+
+Entregado:
+
+- Migración `20261108000000_security_hardening.sql` que corrige los tres
+  hallazgos sin cambiar permisos de la app.
+- E2E `supabase/tests/security_e2e.sql` con 29 comprobaciones: RLS de
+  perfiles, partidos, amistades y avisos; escritura directa revocada; RPC sin
+  sesión y con rol ajeno; marcado de leídos sin tocar avisos ajenos;
+  privilegios de `anon`/`authenticated` y funciones auxiliares sin `anon`.
+- Documentación actualizada en `setup-supabase.md`, `business-rules.md` y
+  `architecture.md`.
+
+Validación local (PostgreSQL 17 aislado en `build/pgsql`, con un stub de los
+roles, `auth` y `storage` de Supabase; ninguna migración ni base de datos real
+se tocó):
+
+- Las doce migraciones, incluida la de endurecimiento, se aplican sin errores.
+- `security_e2e.sql`: 29/29 comprobaciones en `ok = true`.
+- Regresión de los E2E anteriores sin cambios: stage4 28/28, stage5 20/20,
+  remove_player 7/7 y notifications 13/13.
+
+Hallazgo adicional corregido: el paso 16 de `stage4_e2e.sql` fallaba siempre,
+porque invitaba a dos jugadores en un `singles` y la regla de cupo (máximo un
+invitado) corta antes de comprobar duplicados. Se verificó que era preexistente
+(falla igual sin la migración de endurecimiento) y se corrigió usando
+`doubles`, que es el formato que alcanza la comprobación `duplicate_invitee`.
+
+Pendiente en Supabase (SQL Editor):
+
+- [ ] Aplicar `20261108000000_security_hardening.sql`.
+- [ ] Ejecutar `supabase/tests/security_e2e.sql` con todas las filas en
+      `ok = true` (el paso 28 falla mientras la migración no esté aplicada).

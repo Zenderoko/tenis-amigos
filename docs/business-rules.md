@@ -130,6 +130,12 @@ respuesta sigue en `invited`.
   confirmado puede votar una reprogramación.
 - Las políticas RLS y las RPC se validan en Supabase; no se usa la clave
   `service_role` en Flutter.
+- Las funciones auxiliares de las políticas (`are_friends`, `share_match`,
+  `is_match_participant`, `is_match_organizer` e `is_accepted_participant`)
+  solo se ejecutan como `authenticated` desde la migración de endurecimiento de
+  la Etapa 7: el rol `anon` no puede invocarlas para sondear relaciones.
+- Las comprobaciones de RLS, permisos y autorización de RPC viven en
+  `supabase/tests/security_e2e.sql`.
 
 ## Alcance de la Etapa 4
 

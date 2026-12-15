@@ -146,6 +146,11 @@ presentation  →  data (repositorio)  →  Supabase
 - **RLS de perfiles**: además del perfil propio, amigos aceptados y personas con
   partidos en común, se permite ver el perfil de quien tiene una solicitud
   pendiente con el usuario. Así el receptor puede aceptar o rechazar.
+- **Endurecimiento (Etapa 7)**: las funciones auxiliares `SECURITY DEFINER` de
+  las políticas pierden el `EXECUTE` de `anon` y `public` (solo
+  `authenticated`), las políticas de lectura de partidos declaran
+  `to authenticated`, y `set_updated_at`/`handle_new_user` fijan `pg_temp` en
+  `search_path`. La verificación está en `supabase/tests/security_e2e.sql`.
 - **Sesión**: Supabase restaura la sesión al iniciar. El router decide la
   pantalla inicial de forma perezosa, después de `Supabase.initialize`.
 - **Validadores y pruebas**: `AuthValidators` centraliza las reglas de los

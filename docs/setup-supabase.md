@@ -239,7 +239,30 @@ select cron.schedule(
 entre 23 y 25 horas después. La clave de dedupe incluye la hora de inicio, así
 que reprogramar un partido genera un recordatorio nuevo sin repetir el viejo.
 
-## 11) Ejecutar
+## 11) Endurecimiento de seguridad
+
+La migración `20261108000000_security_hardening.sql` cierra los hallazgos de la
+revisión de seguridad de la Etapa 7:
+
+- Quita el `EXECUTE` de `anon` y `public` a las funciones auxiliares
+  (`are_friends`, `share_match`, `is_match_participant`, `is_match_organizer` e
+  `is_accepted_participant`). Antes cualquiera podía invocarlas y sondear
+  amistades o participación en partidos conociendo los UUIDs.
+- Declara `to authenticated` en las políticas de lectura de `matches`,
+  `match_participants`, `match_proposals` y `match_events`, para que el rol
+  `anon` no las evalúe.
+- Fija `search_path` con `pg_temp` en `set_updated_at` y `handle_new_user`.
+
+No cambia el comportamiento de la app: `authenticated` conserva todos los
+permisos que usa.
+
+Para verificarlo, ejecuta `supabase/tests/security_e2e.sql` en el SQL Editor:
+crea unos datos temporales, comprueba RLS, permisos revocados y autorización de
+las RPC con sesiones simuladas, y los borra. Todas las filas deben salir en
+`ok = true`. Requiere los usuarios `amonsalveru@gmail.com` y
+`amonsalveru+e2e@gmail.com` y las migraciones anteriores aplicadas.
+
+## 12) Ejecutar
 
 ```powershell
 flutter pub get
@@ -280,6 +303,7 @@ de entrar. La recuperación de contraseña abre la app mediante
 | `permission denied for table notifications` | El cliente intenta escribir directamente; usa las RPC de la undécima migración. |
 | Los avisos no se actualizan solos | Falta aplicar la undécima migración o `notifications` no está en `supabase_realtime`. |
 | No llegan recordatorios | Activa `pg_cron` y comprueba el job `tenis-amigos-match-reminders`. |
+| El paso 28 del E2E de seguridad sale en `ok = false` | Falta aplicar `20261108000000_security_hardening.sql`. |
 | La solicitud de amistad no aparece | El receptor debe confirmar su correo y tener perfil; revisa que el correo sea exacto. |
 | La lista de amigos no se actualiza sola | Falta aplicar la séptima migración o `friendships` no está en la publicación `supabase_realtime`. |
 | El correo de confirmación no llega | Revisa el proveedor Email y la bandeja de spam. |
