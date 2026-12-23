@@ -366,9 +366,10 @@ andamiaje de push documentado sin afirmar que el push está activo.
 
 ## Etapa 7 — Validación del MVP (en curso)
 
-Aprobada de momento la **Fase A: revisión de seguridad**. Las demás fases
-(pruebas funcionales, corrección de errores, prueba con grupo de usuarios y
-documentación de mantenimiento) esperan aprobación.
+Fases completadas: **A** (revisión de seguridad), **B** (pruebas funcionales y
+corrección de errores) y **D** (documentación de ejecución y mantenimiento);
+la **C** (prueba con grupo de usuarios) está preparada con su guía y solo
+falta ejecutarla con personas reales. El detalle de cada una está más abajo.
 
 ### Fase A — Revisión de seguridad (completada)
 
@@ -468,6 +469,27 @@ Pendiente en Supabase (SQL Editor):
       `supabase/tests/complete_match_e2e.sql` con todas las filas en
       `ok = true`.
 
+### Fase C — Prueba con un grupo pequeño (preparada)
+
+- [x] `docs/testing-guide.md`: requisitos del entorno, checklist de unos diez
+      minutos para el probador (registro, perfil, amigos, partidos, calendario
+      y avisos), plantilla para reportar incidencias y notas para quien
+      organiza (cuentas de prueba, datos existentes y limpieza opcional).
+- [ ] Ejecutar la prueba con 3-5 usuarios reales siguiendo esa guía y recoger
+      los comentarios (depende de personas externas).
+- [ ] Corregir lo crítico que aparezca.
+
+### Fase D — Documentación de ejecución y mantenimiento (completada)
+
+- [x] `setup-supabase.md` verificado contra el estado real: la lista de
+      migraciones llega a las 13 y describe las tres últimas.
+- [x] `README.md` con el árbol de proyecto completo (incluye `notifications/`)
+      y enlaces a las guías nuevas.
+- [x] `docs/maintenance.md`: cómo añadir una migración, ejecutar las
+      verificaciones (incluida la validación local con un PostgreSQL temporal),
+      generar builds y las reglas que no se deben romper.
+- [x] `docs/testing-guide.md` para la Fase C.
+
 ---
 
 ## Cierre del 15 de diciembre de 2026
@@ -513,24 +535,37 @@ Estado al cierre:
       partido. Los tests lo cubren; hace falta un aviso con partido, que se
       genera invitando a otra cuenta o insertándolo desde el SQL Editor.
 
-### Fase C — Prueba con un grupo pequeño de usuarios
+### Cierre de la Etapa 7
 
-- [ ] Preparar el entorno para probadores (cuentas, datos limpios y avisos
-      sobre qué probar).
-- [ ] Guía corta de unos diez minutos con los flujos clave: registro, agregar
-      un amigo, crear e invitar a un partido, calendario y avisos.
-- [ ] Recoger comentarios y corregir lo crítico antes de cerrar la etapa.
+- [ ] Ejecutar la prueba con 3-5 usuarios reales siguiendo
+      [`testing-guide.md`](testing-guide.md) y recoger los comentarios.
+- [ ] Corregir lo crítico que aparezca.
+- [ ] Marcar la Etapa 7 como completada en la tabla de este documento.
 
-### Fase D — Documentación de ejecución y mantenimiento
+### Verificación menor pendiente (opcional)
 
-- [ ] Verificar que `README.md` y `docs/setup-supabase.md` permiten
-      reproducir el entorno desde cero (migraciones en orden, E2E y `.env`).
-- [ ] Guía breve de mantenimiento: cómo añadir una migración, ejecutar los
-      E2E y generar un APK o la build web.
-- [ ] Cerrar la Etapa 7 en este documento con el criterio cumplido.
+- [ ] Tocar en el emulador un aviso con `match_id` real y confirmar que abre el
+      partido. Los tests lo cubren; hace falta un aviso con partido, que se
+      genera invitando a otra cuenta o insertándolo desde el SQL Editor.
 
-### Fuera de alcance conocido (sin cambios)
+### Propuestas de alcance futuro (pendientes de aprobación)
 
-- Firebase Cloud Messaging (push): requiere proyecto Firebase y
+- **Invitar por WhatsApp con el teléfono** (propuesta del 15 de diciembre):
+  no se puede consultar la agenda de WhatsApp de un tercero, pero sí se puede
+  hacer un flujo híbrido:
+  1. MVP: botón "Invitar por WhatsApp" que abre `wa.me/<numero>?text=...` con
+     un mensaje prellenado (`url_launcher`, ya en el árbol de paquetes) y
+     detección de si WhatsApp está instalado.
+  2. Versión completa: guardar el teléfono en el perfil, leer los contactos
+     del dispositivo con permiso (`flutter_contacts`, solo Android/iOS, la
+     agenda no se sube a Supabase) y cruzarlos con los usuarios registrados
+     para ofrecer "contactos que ya usan TenisAmigos" junto a la opción de
+     WhatsApp para el resto.
+  - Restricción: solo móvil; la invitación por WhatsApp no sería rastreable
+    en la app y la aceptación seguiría siendo la solicitud de amistad normal.
+  - Relacionado con la invitación por enlace: el mensaje de WhatsApp sería el
+    canal para compartirlo cuando exista la URL pública.
+- **Firebase Cloud Messaging (push)**: requiere proyecto Firebase y
   `google-services.json`.
-- Invitación de amistades por enlace: depende de una URL pública de la app.
+- **Invitación de amistades por enlace**: depende de una URL pública de la
+  app.

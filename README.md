@@ -114,6 +114,7 @@ lib/
     calendar/                   Pantalla de Calendario
     friends/                    Amistades reales (solicitudes y lista)
     matches/                    Partidos, invitaciones e historial
+    notifications/              Avisos in-app (campana y pantalla)
     profile/                    Perfil real del usuario y edición
 ```
 
@@ -123,3 +124,7 @@ lib/
 - [`docs/business-rules.md`](docs/business-rules.md): reglas de partidos.
 - [`docs/development-roadmap.md`](docs/development-roadmap.md): etapas y estado.
 - [`docs/setup-supabase.md`](docs/setup-supabase.md): configuración de Supabase.
+- [`docs/testing-guide.md`](docs/testing-guide.md): guía de prueba con un
+  grupo pequeño de usuarios.
+- [`docs/maintenance.md`](docs/maintenance.md): mantenimiento diario
+  (migraciones, verificaciones y builds).

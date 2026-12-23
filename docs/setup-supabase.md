@@ -28,6 +28,8 @@ En **SQL Editor** ejecuta, en este orden:
 9. `supabase/migrations/20261105000000_cancel_reschedule.sql`
 10. `supabase/migrations/20261106000000_remove_player.sql`
 11. `supabase/migrations/20261107000000_notifications.sql`
+12. `supabase/migrations/20261108000000_security_hardening.sql`
+13. `supabase/migrations/20261109000000_complete_matches.sql`
 
 La tercera migración crea un trigger en `auth.users` que inserta el perfil en
 `public.profiles` automáticamente al registrar una cuenta (incluido Google).
@@ -47,7 +49,10 @@ La novena añade la cancelación, el retiro y la reprogramación: crea la tabla
 `propose_reschedule`, `respond_reschedule` y `cancel_reschedule`, amplía los
 tipos de evento y publica las propuestas en Realtime.
 La décima añade la RPC `remove_match_player` para que el organizador elimine a
-un jugador, con las respuestas `removed` y el evento `removed`.
+un jugador, con las respuestas `removed` y el evento `removed`. La undécima
+crea la tabla `notifications` con los triggers que generan avisos y el job de
+recordatorios. La duodécima endurece los permisos de las funciones auxiliares
+y las políticas de lectura. La decimotercera cierra los partidos jugados.
 La app también verifica el perfil después del login como respaldo.
 
 ## 3) Correo, confirmación y enlaces profundos
