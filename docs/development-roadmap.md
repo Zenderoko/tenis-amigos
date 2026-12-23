@@ -506,9 +506,16 @@ Commits de la jornada:
   (`20261109000000_complete_matches.sql`), Calendario accesible desde Inicio
   (estaba sin enlazar), 5 pruebas nuevas y E2E `complete_match_e2e.sql` con 11
   comprobaciones.
+- `e9eeadf` — cierre de la jornada y plan de los próximos pasos.
+- `84ed995` — **Fases C y D**: `docs/testing-guide.md` para probar con un
+  grupo pequeño, `docs/maintenance.md` para el mantenimiento diario, ajustes
+  de `setup-supabase.md` y `README.md`, y la propuesta de invitación por
+  WhatsApp anotada como alcance futuro.
 
 Estado al cierre:
 
+- Fases de la Etapa 7 completadas: A, B y D; la C está preparada con su guía
+  y solo falta ejecutarla con usuarios reales.
 - `flutter analyze` sin issues, `flutter test` con 97 pruebas, builds APK
   debug y web correctos.
 - Seis E2E de backend en verde en un PostgreSQL local con las 13 migraciones
