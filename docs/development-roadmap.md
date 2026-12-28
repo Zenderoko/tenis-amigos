@@ -544,6 +544,8 @@ Estado al cierre:
 
 ### Cierre de la Etapa 7
 
+- [ ] Reactivar **"Confirm email"** en Supabase (Authentication → Providers →
+      Email) si se desactivó para las pruebas internas con correos inventados.
 - [ ] Ejecutar la prueba con 3-5 usuarios reales siguiendo
       [`testing-guide.md`](testing-guide.md) y recoger los comentarios.
 - [ ] Corregir lo crítico que aparezca.
