@@ -14,6 +14,40 @@ entorno; cada probador solo sigue el checklist.
 - Si se va a probar el cierre de partidos jugados, aplica antes
   `20261109000000_complete_matches.sql`.
 
+## Preparar la app para los probadores
+
+No hace falta instalar Flutter en ningún otro sitio. Hay dos opciones:
+
+### Opción A — APK en móvil Android (recomendada)
+
+Prueba todo el alcance de la app (incluido inicio con Google).
+
+1. El APK ya está compilado en
+   `build/app/outputs/flutter-apk/app-debug.apk` (si hay dudas, se regenera
+   con `flutter build apk --debug`).
+2. Pásalo a cada probador por WhatsApp, correo o Drive.
+3. En el móvil: abrir el archivo → permitir "instalar de orígenes
+   desconocidos" → instalar.
+4. Cada probador entra con su propia cuenta (Google o correo).
+
+### Opción B — Versión web (sin instalar nada)
+
+1. En tu PC: `flutter run -d web-server --web-port=8080`.
+2. Quienes estén en tu red local abren `http://<IP-de-tu-PC>:8080` (la IP se
+   ve con `ipconfig`; si Windows pregunta, permite el puerto en el firewall).
+3. Para gente remota: publica la carpeta `build/web` en cualquier hosting
+   estático (Netlify Drop, Vercel o GitHub Pages) y añade su URL a
+   **Site URL** y **Redirect URLs** en Supabase.
+4. Consejo: en la web, para minimizar fricción, registren con correo y
+   contraseña.
+
+### Cómo cubrir los flujos de dos jugadores
+
+- Ideal: dos probadores a la vez (uno envía la solicitud o invita, el otro
+  acepta).
+- Alternativa: tú con una segunda cuenta abierta en otro navegador o
+  dispositivo como "comodín".
+
 ## Checklist del probador (~10 minutos)
 
 ### 1. Registro e inicio de sesión (2 min)
