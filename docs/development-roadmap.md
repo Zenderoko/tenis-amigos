@@ -574,6 +574,18 @@ Estado al cierre:
     en la app y la aceptación seguiría siendo la solicitud de amistad normal.
   - Relacionado con la invitación por enlace: el mensaje de WhatsApp sería el
     canal para compartirlo cuando exista la URL pública.
+- **Editar un partido existente** (propuesta del 28 de diciembre): hoy solo
+  cambia la fecha (reprogramación) y la lista de jugadores; el formato, el
+  lugar y la duración se quedan como se crearon, y las escrituras directas
+  sobre `matches` están revocadas. Si se aprueba:
+  1. MVP: editar **lugar y duración** con una RPC `edit_match` (solo
+     organizador, solo con el partido activo), reutilizando las validaciones
+     de `create_match` y sin tocar la fecha (eso sigue con reprogramación).
+  2. Cambiar **singles → dobles**: libre, sube el cupo.
+  3. Cambiar **dobles → singles**: solo con dos o menos jugadores activos, o
+     avisando que se eliminarán los excedentes (decidir la regla antes de
+     implementar).
+  - Mientras tanto, la alternativa es cancelar el partido y crear uno nuevo.
 - **Firebase Cloud Messaging (push)**: requiere proyecto Firebase y
   `google-services.json`.
 - **Invitación de amistades por enlace**: depende de una URL pública de la
