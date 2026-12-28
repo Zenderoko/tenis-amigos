@@ -120,12 +120,13 @@ Por cada problema, indica:
 
 ## Notas para quien organiza
 
-- **Confirmación de correo**: para probar con correos inventados, desactiva
-  "Confirm email" en Supabase (**Authentication → Providers → Email**) y
-  reacciona el flujo sin esperar enlaces. **Reactívala antes de la prueba con
-  el grupo**: los probadores usarán correos reales y conviene que el flujo sea
-  el real. Una cuenta creada mientras estaba desactivada se puede confirmar a
-  posteriori desde el SQL Editor:
+- **Confirmación de correo**: desactivada temporalmente
+  (**Authentication → Providers → Email → "Confirm email"**) para que las
+  pruebas internas se registren sin esperar enlaces. Mientras esté así, el
+  paso de "Revisa tu correo" **no se ejecuta**: los probadores del grupo real
+  sí lo verán, así que **reactívala antes de esa prueba**. Una cuenta creada
+  mientras estaba desactivada se puede confirmar a posteriori desde el SQL
+  Editor:
 
 ```sql
 update auth.users
