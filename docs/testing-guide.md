@@ -22,13 +22,34 @@ No hace falta instalar Flutter en ningún otro sitio. Hay dos opciones:
 
 Prueba todo el alcance de la app (incluido inicio con Google).
 
-1. El APK ya está compilado en
-   `build/app/outputs/flutter-apk/app-debug.apk` (si hay dudas, se regenera
-   con `flutter build apk --debug`).
-2. Pásalo a cada probador por WhatsApp, correo o Drive.
+1. Compilar una vez: `flutter build apk --debug --split-per-abi`. Los archivos
+   quedan en `build/app/outputs/flutter-apk/`:
+
+   | Archivo | Para quién |
+   |---|---|
+   | `app-arm64-v8a-debug.apk` (93 MB) | Móviles Android modernos (la mayoría, desde ~2017) |
+   | `app-armeabi-v7a-debug.apk` (73 MB) | Móviles viejos de 32 bits (si dice "no compatible", envía este) |
+   | `app-debug.apk` (140 MB) | Versión completa, para emulador o depuración |
+
+2. Envía `app-arm64-v8a-debug.apk` a cada probador por WhatsApp, correo o
+   Drive. **No se debe recompilar con firma de release**: el SHA-1 del debug
+   keystore es el que está registrado en Google Cloud y permite el inicio con
+   Google.
 3. En el móvil: abrir el archivo → permitir "instalar de orígenes
    desconocidos" → instalar.
 4. Cada probador entra con su propia cuenta (Google o correo).
+
+**Mensaje listo para enviar al grupo:**
+
+> ¡Hola! Estamos probando TenisAmigos, la app para organizar partidos de tenis
+> entre amigos 🎾
+>
+> 1. Te mando el archivo .apk; tócalo para instalarlo (si te pide, permite
+>    "instalar de orígenes desconocidas").
+> 2. Abre la app y crea tu cuenta con Google o con tu correo.
+> 3. Dedícale 10 minutos a esta lista: registro, tu perfil, agregar a un
+>    amigo, crear un partido, el calendario y los avisos.
+> 4. Cualquier cosa rara: mándame captura y dime en qué paso pasó.
 
 ### Opción B — Versión web (sin instalar nada)
 
