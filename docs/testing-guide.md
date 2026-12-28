@@ -31,10 +31,11 @@ Prueba todo el alcance de la app (incluido inicio con Google).
    | `app-armeabi-v7a-debug.apk` (73 MB) | Móviles viejos de 32 bits (si dice "no compatible", envía este) |
    | `app-debug.apk` (140 MB) | Versión completa, para emulador o depuración |
 
-2. Envía `app-arm64-v8a-debug.apk` a cada probador por WhatsApp, correo o
-   Drive. **No se debe recompilar con firma de release**: el SHA-1 del debug
-   keystore es el que está registrado en Google Cloud y permite el inicio con
-   Google.
+2. Envía `app-arm64-v8a-debug.apk` a cada probador por **correo o Drive**
+   (evita WhatsApp con archivos APK: puede dañarlos o dejarlos incompletos, y
+   la app luego falla al abrir). **No se debe recompilar con firma de
+   release**: el SHA-1 del debug keystore es el que está registrado en Google
+   Cloud y permite el inicio con Google.
 3. En el móvil: abrir el archivo → permitir "instalar de orígenes
    desconocidos" → instalar.
 4. Cada probador entra con su propia cuenta (Google o correo).
